@@ -1,0 +1,5 @@
+# Tüm metin dosyalarını LF olarak normalleştir (çapraz platform tutarlılık)
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.svg text eol=lf

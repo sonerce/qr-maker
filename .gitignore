@@ -1,0 +1,22 @@
+# Claude Code / editör yerel ayarları (yayınlanmamalı)
+.claude/
+.vscode/
+.idea/
+
+# OS dosyaları
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Log / geçici
+*.log
+*.tmp
+tmp/
+
+# Geçici kimlik doğrulama çıktıları (asla yayınlanmamalı)
+.gh_auth_*
+.noreply.tmp

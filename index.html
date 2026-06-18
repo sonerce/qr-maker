@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QR Stüdyo — Logolu & Süresiz QR Oluşturucu</title>
+<style>
+  :root {
+    --bg-0: #0b0b14;
+    --bg-1: #12121f;
+    --card: rgba(255, 255, 255, 0.04);
+    --card-border: rgba(255, 255, 255, 0.09);
+    --card-border-strong: rgba(255, 255, 255, 0.16);
+    --text: #f3f4f8;
+    --muted: #9aa0b4;
+    --muted-2: #6b7088;
+    --accent-1: #7c5cff;
+    --accent-2: #ff5ca8;
+    --accent-3: #2dd4ff;
+    --ok: #34d399;
+    --radius: 18px;
+    --shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1200px 800px at 12% -10%, rgba(124, 92, 255, 0.22), transparent 55%),
+      radial-gradient(1000px 700px at 100% 0%, rgba(255, 92, 168, 0.18), transparent 50%),
+      radial-gradient(900px 700px at 50% 120%, rgba(45, 212, 255, 0.14), transparent 50%),
+      linear-gradient(180deg, var(--bg-0), var(--bg-1));
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 34px 22px 80px;
+  }
+
+  header.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand .logo {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    display: grid;
+    place-items: center;
+    box-shadow: 0 10px 30px rgba(124, 92, 255, 0.45);
+    flex: none;
+  }
+  .brand .logo svg { width: 26px; height: 26px; }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 22px;
+    letter-spacing: 0.2px;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    color: #b8f5dd;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .badge .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.18);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: var(--shadow);
+  }
+
+  .panel { padding: 22px; }
+  .panel + .panel { margin-top: 0; }
+
+  .section { margin-bottom: 26px; }
+  .section:last-child { margin-bottom: 0; }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    color: var(--muted);
+    font-weight: 700;
+    margin: 0 0 13px;
+  }
+  .section-title .num {
+    width: 20px; height: 20px;
+    border-radius: 7px;
+    display: grid; place-items: center;
+    font-size: 11px;
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    color: #fff;
+  }
+
+  label.field-label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 7px;
+    font-weight: 600;
+  }
+
+  input[type="text"], input[type="url"], select {
+    width: 100%;
+    padding: 13px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border-strong);
+    background: rgba(0, 0, 0, 0.25);
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input[type="text"]:focus, input[type="url"]:focus, select:focus {
+    border-color: var(--accent-1);
+    box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.25);
+  }
+  input::placeholder { color: #5f6580; }
+
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239aa0b4' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 38px;
+    cursor: pointer;
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+
+  /* Dropzone */
+  .dropzone {
+    border: 1.6px dashed var(--card-border-strong);
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+    background: rgba(0, 0, 0, 0.15);
+  }
+  .dropzone:hover, .dropzone.drag {
+    border-color: var(--accent-1);
+    background: rgba(124, 92, 255, 0.08);
+  }
+  .dropzone .dz-icon {
+    width: 42px; height: 42px;
+    margin: 0 auto 10px;
+    border-radius: 12px;
+    display: grid; place-items: center;
+    background: rgba(124, 92, 255, 0.15);
+    color: #c4b6ff;
+  }
+  .dropzone strong { color: var(--text); font-size: 14px; }
+  .dropzone span { color: var(--muted); font-size: 12px; }
+
+  .logo-preview {
+    display: none;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid var(--card-border-strong);
+    background: rgba(0, 0, 0, 0.2);
+  }
+  .logo-preview.show { display: flex; }
+  .logo-preview img {
+    width: 56px; height: 56px;
+    object-fit: contain;
+    border-radius: 10px;
+    background: #fff;
+    padding: 4px;
+    flex: none;
+  }
+  .logo-preview .meta { flex: 1; min-width: 0; }
+  .logo-preview .meta .name {
+    font-size: 13px; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .logo-preview .meta .sub { font-size: 12px; color: var(--muted); }
+  .btn-remove {
+    border: none;
+    background: rgba(255, 92, 92, 0.14);
+    color: #ff9a9a;
+    border-radius: 10px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    flex: none;
+  }
+  .btn-remove:hover { background: rgba(255, 92, 92, 0.24); }
+
+  /* Option chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    border: 1px solid var(--card-border-strong);
+    background: rgba(0, 0, 0, 0.2);
+    color: var(--muted);
+    padding: 9px 13px;
+    border-radius: 11px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all .14s;
+    user-select: none;
+  }
+  .chip:hover { color: var(--text); border-color: var(--card-border-strong); }
+  .chip.active {
+    color: #fff;
+    background: linear-gradient(135deg, rgba(124, 92, 255, 0.85), rgba(255, 92, 168, 0.85));
+    border-color: transparent;
+    box-shadow: 0 6px 18px rgba(124, 92, 255, 0.35);
+  }
+
+  .swatches { display: flex; flex-wrap: wrap; gap: 9px; }
+  .swatch {
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    position: relative;
+    transition: transform .12s;
+  }
+  .swatch:hover { transform: scale(1.08); }
+  .swatch.active { border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,0.18); }
+
+  .row { display: flex; gap: 14px; }
+  .row > * { flex: 1; }
+  @media (max-width: 480px) { .row { flex-direction: column; } }
+
+  .color-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid var(--card-border-strong);
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 12px;
+    padding: 7px 10px;
+  }
+  .color-input-wrap input[type="color"] {
+    width: 34px; height: 34px;
+    border: none; background: none; padding: 0;
+    border-radius: 8px; cursor: pointer; flex: none;
+  }
+  .color-input-wrap input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+  .color-input-wrap input[type="color"]::-webkit-color-swatch { border: none; border-radius: 8px; }
+  .color-input-wrap .hexval { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  /* Sliders */
+  .slider-row { display: flex; align-items: center; gap: 14px; }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    border: 3px solid var(--accent-1);
+  }
+  .slider-val {
+    font-size: 13px;
+    color: var(--text);
+    min-width: 52px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 4px 0;
+  }
+  .toggle-row .lbl { font-size: 14px; }
+  .toggle-row .lbl small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .switch { position: relative; width: 46px; height: 26px; flex: none; }
+  .switch input { display: none; }
+  .switch .track {
+    position: absolute; inset: 0;
+    background: rgba(255,255,255,0.12);
+    border-radius: 999px;
+    transition: background .18s;
+    cursor: pointer;
+  }
+  .switch .track::after {
+    content: ""; position: absolute;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: #fff; top: 3px; left: 3px;
+    transition: transform .18s;
+  }
+  .switch input:checked + .track { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); }
+  .switch input:checked + .track::after { transform: translateX(20px); }
+
+  /* Preview side */
+  .preview-card { position: sticky; top: 24px; }
+  .preview-stage {
+    background:
+      linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.01));
+    border-radius: 16px;
+    padding: 26px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--card-border);
+    min-height: 300px;
+  }
+  #qr-preview {
+    border-radius: 14px;
+    overflow: hidden;
+    line-height: 0;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.45);
+    background: #fff;
+  }
+  #qr-preview.transparent {
+    background:
+      conic-gradient(#d9d9d9 90deg, #f4f4f4 90deg 180deg, #d9d9d9 180deg 270deg, #f4f4f4 270deg) 0 0 / 18px 18px;
+  }
+
+  .empty-preview {
+    color: var(--muted);
+    text-align: center;
+    font-size: 14px;
+    padding: 40px 10px;
+  }
+
+  .dl-buttons { display: flex; gap: 10px; margin-top: 18px; }
+  .btn {
+    flex: 1;
+    border: none;
+    border-radius: 13px;
+    padding: 14px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform .12s, opacity .15s, box-shadow .15s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    color: #fff;
+    box-shadow: 0 10px 26px rgba(124, 92, 255, 0.4);
+  }
+  .btn-primary:hover { box-shadow: 0 14px 32px rgba(124, 92, 255, 0.55); }
+  .btn-ghost {
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    border: 1px solid var(--card-border-strong);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.12); }
+
+  .export-row { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+  .export-row label { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .export-row select { flex: 1; padding: 10px 12px; font-size: 14px; }
+
+  .info-note {
+    margin-top: 16px;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.6;
+    display: flex; gap: 9px;
+    padding: 12px 13px;
+    border-radius: 12px;
+    background: rgba(45, 212, 255, 0.06);
+    border: 1px solid rgba(45, 212, 255, 0.18);
+  }
+  .info-note svg { flex: none; margin-top: 1px; color: var(--accent-3); }
+  .info-note b { color: #cfeeff; }
+
+  .err-banner {
+    display: none;
+    margin-bottom: 18px;
+    padding: 13px 15px;
+    border-radius: 12px;
+    background: rgba(255, 92, 92, 0.12);
+    border: 1px solid rgba(255, 92, 92, 0.35);
+    color: #ffc4c4;
+    font-size: 13px;
+  }
+  .err-banner.show { display: block; }
+
+  footer {
+    text-align: center;
+    margin-top: 36px;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+  footer b { color: var(--text); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <line x1="14" y1="14" x2="14" y2="14.01"/>
+          <line x1="21" y1="14" x2="21" y2="14.01"/>
+          <line x1="14" y1="21" x2="14" y2="21.01"/>
+          <line x1="21" y1="21" x2="21" y2="21.01"/>
+          <line x1="17.5" y1="17.5" x2="17.5" y2="17.51"/>
+        </svg>
+      </div>
+      <div>
+        <h1>QR Stüdyo</h1>
+        <p>Logolu, modern ve süresiz QR oluşturucu</p>
+      </div>
+    </div>
+    <div class="badge"><span class="dot"></span> Süresiz · Sunucusuz · Ücretsiz</div>
+  </header>
+
+  <div class="grid">
+    <!-- SOL: Ayarlar -->
+    <div class="card panel">
+      <div class="err-banner" id="errBanner"></div>
+
+      <!-- 1. İçerik -->
+      <div class="section">
+        <div class="section-title"><span class="num">1</span> İçerik</div>
+        <label class="field-label" for="content">Bağlantı veya metin</label>
+        <input type="text" id="content" placeholder="https://siteniz.com" value="https://www.youtube.com" />
+        <div class="hint">Bağlantı doğrudan QR'ın içine yazılır. <b style="color:var(--text)">Yönlendirme/sunucu kullanılmaz</b> — bu yüzden QR asla zaman aşımına uğramaz, sonsuza kadar bu adrese gider.</div>
+      </div>
+
+      <!-- 2. Logo -->
+      <div class="section">
+        <div class="section-title"><span class="num">2</span> Logo (opsiyonel)</div>
+        <div class="dropzone" id="dropzone">
+          <div class="dz-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <strong>Logo yüklemek için tıkla</strong> <span>veya sürükle-bırak</span>
+          <div class="hint" style="margin-top:6px">PNG, JPG, SVG · şeffaf PNG önerilir</div>
+        </div>
+        <input type="file" id="logoInput" accept="image/*" hidden />
+        <div class="logo-preview" id="logoPreview" style="margin-top:12px">
+          <img id="logoThumb" alt="logo" />
+          <div class="meta">
+            <div class="name" id="logoName">logo.png</div>
+            <div class="sub" id="logoSize">—</div>
+          </div>
+          <button class="btn-remove" id="removeLogo">Kaldır</button>
+        </div>
+      </div>
+
+      <!-- 3. Stil -->
+      <div class="section">
+        <div class="section-title"><span class="num">3</span> Nokta stili</div>
+        <div class="chips" id="dotStyle">
+          <div class="chip" data-val="square">Kare</div>
+          <div class="chip active" data-val="rounded">Yuvarlak</div>
+          <div class="chip" data-val="dots">Noktalı</div>
+          <div class="chip" data-val="classy">Şık</div>
+          <div class="chip" data-val="classy-rounded">Şık Yuvarlak</div>
+          <div class="chip" data-val="extra-rounded">Ekstra Yuvarlak</div>
+        </div>
+
+        <div style="height:16px"></div>
+        <label class="field-label">Köşe stili</label>
+        <div class="chips" id="cornerStyle">
+          <div class="chip" data-val="square">Kare</div>
+          <div class="chip active" data-val="extra-rounded">Yuvarlak</div>
+          <div class="chip" data-val="dot">Nokta</div>
+        </div>
+      </div>
+
+      <!-- 4. Renkler -->
+      <div class="section">
+        <div class="section-title"><span class="num">4</span> Renkler</div>
+
+        <label class="field-label">Hazır temalar</label>
+        <div class="swatches" id="presets"></div>
+
+        <div style="height:18px"></div>
+
+        <div class="toggle-row">
+          <div class="lbl">Gradyan (degrade) renk
+            <small>İki renk arası geçiş</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="gradToggle" />
+            <span class="track"></span>
+          </label>
+        </div>
+
+        <div style="height:12px"></div>
+        <div class="row">
+          <div>
+            <label class="field-label">Ön renk</label>
+            <div class="color-input-wrap">
+              <input type="color" id="fgColor" value="#7c5cff" />
+              <span class="hexval" id="fgHex">#7c5cff</span>
+            </div>
+          </div>
+          <div id="fg2Wrap" style="display:none">
+            <label class="field-label">Ön renk 2</label>
+            <div class="color-input-wrap">
+              <input type="color" id="fgColor2" value="#ff5ca8" />
+              <span class="hexval" id="fg2Hex">#ff5ca8</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="height:12px"></div>
+        <div class="toggle-row">
+          <div class="lbl">Şeffaf arka plan
+            <small>Logo/afiş üstüne yapıştırmak için</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="transparentToggle" />
+            <span class="track"></span>
+          </label>
+        </div>
+        <div id="bgWrap">
+          <div style="height:12px"></div>
+          <label class="field-label">Arka plan rengi</label>
+          <div class="color-input-wrap" style="max-width:200px">
+            <input type="color" id="bgColor" value="#ffffff" />
+            <span class="hexval" id="bgHex">#ffffff</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. İnce ayar -->
+      <div class="section">
+        <div class="section-title"><span class="num">5</span> İnce ayar</div>
+
+        <label class="field-label">Logo boyutu</label>
+        <div class="slider-row">
+          <input type="range" id="logoSize2" min="0.15" max="0.5" step="0.01" value="0.35" />
+          <span class="slider-val" id="logoSizeVal">35%</span>
+        </div>
+
+        <div style="height:16px"></div>
+        <label class="field-label">Kenar boşluğu (sessiz alan)</label>
+        <div class="slider-row">
+          <input type="range" id="margin" min="0" max="40" step="2" value="16" />
+          <span class="slider-val" id="marginVal">16 px</span>
+        </div>
+
+        <div style="height:16px"></div>
+        <div class="toggle-row">
+          <div class="lbl">Logo arkasını temizle
+            <small>Okunabilirliği artırır</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="hideDots" checked />
+            <span class="track"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAĞ: Önizleme -->
+    <div class="card panel preview-card">
+      <div class="section-title" style="margin-bottom:16px"><span class="num">★</span> Canlı önizleme</div>
+      <div class="preview-stage">
+        <div id="qr-preview"></div>
+        <div class="empty-preview" id="emptyPreview" style="display:none">Bir bağlantı veya metin gir →</div>
+      </div>
+
+      <div class="export-row">
+        <label for="exportSize">İndirme boyutu</label>
+        <select id="exportSize">
+          <option value="512">512 × 512 px</option>
+          <option value="1024" selected>1024 × 1024 px (HD)</option>
+          <option value="2048">2048 × 2048 px (Baskı)</option>
+          <option value="4096">4096 × 4096 px (Dev)</option>
+        </select>
+      </div>
+
+      <div class="dl-buttons">
+        <button class="btn btn-primary" id="dlPng">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          PNG indir
+        </button>
+        <button class="btn btn-ghost" id="dlSvg">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          SVG indir
+        </button>
+      </div>
+
+      <div class="info-note">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span><b>Süresiz garanti:</b> Bu QR statiktir — bağlantı doğrudan içine kodlanır. Hiçbir hesap, abonelik veya sunucuya bağımlı değildir, dolayısıyla oluşturulduğu anda dondurulur ve sonsuza kadar bu adrese gider.</span>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <b>QR Stüdyo</b> · Tamamen tarayıcında çalışır, hiçbir veri sunucuya gönderilmez · Yüksek hata düzeltme (H) ile logo desteklenir
+  </footer>
+</div>
+
+<script src="qr-code-styling.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  // --- CDN yedeği (yerel dosya yoksa) ---
+  function boot() {
+    if (typeof QRCodeStyling === "undefined") {
+      var s = document.createElement("script");
+      s.src = "https://unpkg.com/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js";
+      s.crossOrigin = "anonymous";
+      s.integrity = "sha384-50pczvCB0no/P1Foou0eD0Bul/9JKfIgx04I0bMpay6npYYwWTUgQxlGS5T7yKmn";
+      s.onload = init;
+      s.onerror = function () {
+        showError("QR kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.");
+      };
+      document.head.appendChild(s);
+    } else {
+      init();
+    }
+  }
+
+  var errBanner = document.getElementById("errBanner");
+  function showError(msg) {
+    errBanner.textContent = msg;
+    errBanner.classList.add("show");
+  }
+  function clearError() { errBanner.classList.remove("show"); }
+
+  function init() {
+    // --- State ---
+    var state = {
+      data: document.getElementById("content").value,
+      image: null,
+      dotType: "rounded",
+      cornerType: "extra-rounded",
+      gradient: false,
+      fg: "#7c5cff",
+      fg2: "#ff5ca8",
+      bg: "#ffffff",
+      transparent: false,
+      logoSize: 0.35,
+      margin: 16,
+      hideDots: true
+    };
+
+    var PREVIEW_SIZE = 300;
+    var qr = null;
+
+    // --- Build qr-code-styling options ---
+    function buildOptions(size) {
+      var dimension = size || PREVIEW_SIZE;
+      var dotsOptions = { type: state.dotType };
+      if (state.gradient) {
+        dotsOptions.gradient = {
+          type: "linear",
+          rotation: 0.78,
+          colorStops: [
+            { offset: 0, color: state.fg },
+            { offset: 1, color: state.fg2 }
+          ]
+        };
+      } else {
+        dotsOptions.color = state.fg;
+      }
+
+      var cornerColor = state.gradient ? state.fg2 : state.fg;
+
+      var cornersDotType = state.cornerType === "extra-rounded" ? "dot"
+        : (state.cornerType === "dot" ? "dot" : "square");
+
+      return {
+        width: dimension,
+        height: dimension,
+        type: "canvas",
+        data: state.data || " ",
+        margin: state.margin,
+        qrOptions: { errorCorrectionLevel: "H" },
+        image: state.image || undefined,
+        dotsOptions: dotsOptions,
+        cornersSquareOptions: { type: state.cornerType, color: cornerColor },
+        cornersDotOptions: { type: cornersDotType, color: state.fg },
+        backgroundOptions: {
+          color: state.transparent ? "rgba(0,0,0,0)" : state.bg
+        },
+        imageOptions: {
+          crossOrigin: "anonymous",
+          margin: 6,
+          imageSize: state.logoSize,
+          hideBackgroundDots: state.hideDots
+        }
+      };
+    }
+
+    var previewEl = document.getElementById("qr-preview");
+    var emptyEl = document.getElementById("emptyPreview");
+
+    function render() {
+      clearError();
+      previewEl.classList.toggle("transparent", state.transparent);
+      try {
+        if (!qr) {
+          qr = new QRCodeStyling(buildOptions());
+          qr.append(previewEl);
+        } else {
+          qr.update(buildOptions());
+        }
+      } catch (e) {
+        showError("Önizleme oluşturulamadı: " + e.message);
+      }
+    }
+
+    // --- Debounce ---
+    function debounce(fn, ms) {
+      var t;
+      return function () {
+        clearTimeout(t);
+        t = setTimeout(fn, ms);
+      };
+    }
+    var renderDebounced = debounce(render, 180);
+
+    // --- İçerik ---
+    var contentInput = document.getElementById("content");
+    contentInput.addEventListener("input", function () {
+      state.data = contentInput.value;
+      emptyEl.style.display = state.data.trim() ? "none" : "block";
+      previewEl.style.display = state.data.trim() ? "" : "none";
+      renderDebounced();
+    });
+
+    // --- Logo upload ---
+    var dropzone = document.getElementById("dropzone");
+    var logoInput = document.getElementById("logoInput");
+    var logoPreview = document.getElementById("logoPreview");
+    var logoThumb = document.getElementById("logoThumb");
+    var logoName = document.getElementById("logoName");
+    var logoSizeLbl = document.getElementById("logoSize");
+
+    function handleFile(file) {
+      if (!file || !file.type.match(/^image\//)) {
+        showError("Lütfen bir görsel dosyası seçin (PNG, JPG, SVG).");
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        state.image = e.target.result;
+        logoThumb.src = e.target.result;
+        logoName.textContent = file.name;
+        logoSizeLbl.textContent = (file.size / 1024).toFixed(1) + " KB";
+        logoPreview.classList.add("show");
+        render();
+      };
+      reader.onerror = function () { showError("Dosya okunamadı."); };
+      reader.readAsDataURL(file);
+    }
+
+    dropzone.addEventListener("click", function () { logoInput.click(); });
+    logoInput.addEventListener("change", function () {
+      if (logoInput.files && logoInput.files[0]) handleFile(logoInput.files[0]);
+    });
+    ["dragover", "dragenter"].forEach(function (ev) {
+      dropzone.addEventListener(ev, function (e) {
+        e.preventDefault(); dropzone.classList.add("drag");
+      });
+    });
+    ["dragleave", "drop"].forEach(function (ev) {
+      dropzone.addEventListener(ev, function (e) {
+        e.preventDefault(); dropzone.classList.remove("drag");
+      });
+    });
+    dropzone.addEventListener("drop", function (e) {
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+    });
+    document.getElementById("removeLogo").addEventListener("click", function () {
+      state.image = null;
+      logoInput.value = "";
+      logoPreview.classList.remove("show");
+      render();
+    });
+
+    // --- Chip groups ---
+    function chipGroup(id, key) {
+      var group = document.getElementById(id);
+      group.addEventListener("click", function (e) {
+        var chip = e.target.closest(".chip");
+        if (!chip) return;
+        group.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("active"); });
+        chip.classList.add("active");
+        state[key] = chip.getAttribute("data-val");
+        render();
+      });
+    }
+    chipGroup("dotStyle", "dotType");
+    chipGroup("cornerStyle", "cornerType");
+
+    // --- Presets ---
+    var PRESETS = [
+      { name: "Mor",        fg: "#7c5cff", fg2: "#ff5ca8", grad: true,  bg: "#ffffff" },
+      { name: "Okyanus",    fg: "#2563eb", fg2: "#06b6d4", grad: true,  bg: "#ffffff" },
+      { name: "Gün batımı", fg: "#f97316", fg2: "#ec4899", grad: true,  bg: "#ffffff" },
+      { name: "Orman",      fg: "#059669", fg2: "#84cc16", grad: true,  bg: "#ffffff" },
+      { name: "Siyah",      fg: "#111111", fg2: "#111111", grad: false, bg: "#ffffff" },
+      { name: "Gece",       fg: "#e5e7eb", fg2: "#e5e7eb", grad: false, bg: "#0f172a" },
+      { name: "Kırmızı",    fg: "#dc2626", fg2: "#f59e0b", grad: true,  bg: "#ffffff" },
+      { name: "Çivit",      fg: "#4f46e5", fg2: "#7c3aed", grad: true,  bg: "#ffffff" }
+    ];
+    var presetsEl = document.getElementById("presets");
+    PRESETS.forEach(function (p, i) {
+      var sw = document.createElement("div");
+      sw.className = "swatch" + (i === 0 ? " active" : "");
+      sw.title = p.name;
+      sw.style.background = p.grad
+        ? "linear-gradient(135deg," + p.fg + "," + p.fg2 + ")"
+        : p.fg;
+      sw.addEventListener("click", function () {
+        presetsEl.querySelectorAll(".swatch").forEach(function (s) { s.classList.remove("active"); });
+        sw.classList.add("active");
+        applyPreset(p);
+      });
+      presetsEl.appendChild(sw);
+    });
+
+    // --- Color controls ---
+    var gradToggle = document.getElementById("gradToggle");
+    var fg2Wrap = document.getElementById("fg2Wrap");
+    var fgColor = document.getElementById("fgColor");
+    var fgColor2 = document.getElementById("fgColor2");
+    var bgColor = document.getElementById("bgColor");
+    var fgHex = document.getElementById("fgHex");
+    var fg2Hex = document.getElementById("fg2Hex");
+    var bgHex = document.getElementById("bgHex");
+    var transparentToggle = document.getElementById("transparentToggle");
+    var bgWrap = document.getElementById("bgWrap");
+
+    function applyPreset(p) {
+      state.fg = p.fg; state.fg2 = p.fg2; state.gradient = p.grad; state.bg = p.bg;
+      state.transparent = false;
+      fgColor.value = p.fg; fgColor2.value = p.fg2; bgColor.value = p.bg;
+      fgHex.textContent = p.fg; fg2Hex.textContent = p.fg2; bgHex.textContent = p.bg;
+      gradToggle.checked = p.grad;
+      fg2Wrap.style.display = p.grad ? "" : "none";
+      transparentToggle.checked = false;
+      bgWrap.style.display = "";
+      render();
+    }
+
+    gradToggle.addEventListener("change", function () {
+      state.gradient = gradToggle.checked;
+      fg2Wrap.style.display = state.gradient ? "" : "none";
+      render();
+    });
+    fgColor.addEventListener("input", function () {
+      state.fg = fgColor.value; fgHex.textContent = fgColor.value; render();
+    });
+    fgColor2.addEventListener("input", function () {
+      state.fg2 = fgColor2.value; fg2Hex.textContent = fgColor2.value; render();
+    });
+    bgColor.addEventListener("input", function () {
+      state.bg = bgColor.value; bgHex.textContent = bgColor.value; render();
+    });
+    transparentToggle.addEventListener("change", function () {
+      state.transparent = transparentToggle.checked;
+      bgWrap.style.display = state.transparent ? "none" : "";
+      render();
+    });
+
+    // --- Sliders ---
+    var logoSize2 = document.getElementById("logoSize2");
+    var logoSizeVal = document.getElementById("logoSizeVal");
+    logoSize2.addEventListener("input", function () {
+      state.logoSize = parseFloat(logoSize2.value);
+      logoSizeVal.textContent = Math.round(state.logoSize * 100) + "%";
+      renderDebounced();
+    });
+    var marginSlider = document.getElementById("margin");
+    var marginVal = document.getElementById("marginVal");
+    marginSlider.addEventListener("input", function () {
+      state.margin = parseInt(marginSlider.value, 10);
+      marginVal.textContent = state.margin + " px";
+      renderDebounced();
+    });
+    document.getElementById("hideDots").addEventListener("change", function () {
+      state.hideDots = this.checked; render();
+    });
+
+    // --- Download ---
+    function safeName() {
+      var base = (state.data || "qr").replace(/^https?:\/\//, "").replace(/[^a-z0-9]+/gi, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+      return base ? "qr-" + base : "qr-kod";
+    }
+    function download(ext) {
+      try {
+        var size = parseInt(document.getElementById("exportSize").value, 10);
+        var opts = buildOptions(size);
+        if (ext === "svg") opts.type = "svg";
+        var exporter = new QRCodeStyling(opts);
+        exporter.download({ name: safeName(), extension: ext });
+      } catch (e) {
+        showError("İndirme başarısız: " + e.message);
+      }
+    }
+    document.getElementById("dlPng").addEventListener("click", function () { download("png"); });
+    document.getElementById("dlSvg").addEventListener("click", function () { download("svg"); });
+
+    // --- İlk render ---
+    render();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>
